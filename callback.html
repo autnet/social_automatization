@@ -1,3 +1,50 @@
-Código de autorización
-No se ha recibido ningún código.
-Cópialo en n8n. Caduca en pocos minutos y no lo compartas.
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Código de autorización · Curio Uploader</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem; }
+    textarea { width: 100%; box-sizing: border-box; font-family: monospace; padding: .5rem; }
+    button { font: inherit; padding: .5rem 1rem; cursor: pointer; }
+  </style>
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+</head>
+<body>
+  <h1>Código de autorización</h1>
+  <p id="estado">No se ha recibido ningún código.</p>
+  <textarea id="codigo" rows="4" readonly hidden aria-label="Código de autorización"></textarea>
+  <p><button id="copiar" type="button" hidden>Copiar código</button></p>
+  <p>Cópialo en n8n. Caduca en pocos minutos y no lo compartas.</p>
+  <noscript><p>Activa JavaScript, o copia el valor de <code>code=</code> de la barra de direcciones.</p></noscript>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const code = params.get('code');
+    const error = params.get('error');
+    const estado = document.getElementById('estado');
+    const caja = document.getElementById('codigo');
+    const boton = document.getElementById('copiar');
+
+    if (code) {
+      estado.textContent = 'Código recibido:';
+      caja.value = code;
+      caja.hidden = false;
+      boton.hidden = false;
+      boton.addEventListener('click', async () => {
+        caja.select();
+        try {
+          await navigator.clipboard.writeText(code);
+          boton.textContent = 'Copiado';
+        } catch {
+          boton.textContent = 'Selecciónalo y pulsa Ctrl+C';
+        }
+      });
+    } else if (error) {
+      estado.textContent = 'TikTok devolvió un error: ' + (params.get('error_description') || error);
+    }
+  </script>
+</body>
+</html>
